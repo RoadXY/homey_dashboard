@@ -1,38 +1,37 @@
 # Homey Dashboard
 
-Monorepository for the Homey Dashboard product: the Docker-hosted dashboard for Homey Pro 2023 and its companion Homey app.
+A wall dashboard for Homey Pro. It shows the time, weather, measurements and Quick Actions, and it shows notifications and camera or image popups. It runs on a tablet or screen in the house.
 
-## Repository layout
+It has two parts:
 
-- `docker/` — dashboard website, API, Dockerfile, Compose files and Node.js project.
-- `homey-app/` — Homey Pro app (drivers, Flow cards and app assets).
-- `docs/` — shared project, architecture, API, developer and user documentation.
-- `.github/` — repository-wide CI and documentation workflows.
+- **Dashboard container** (`docker/`): a Docker service that serves the web dashboard and its API.
+- **Homey app** (`homey-app/`): adds Flow cards to Homey. It sends commands and notifications to the container.
 
-The Docker application is the only component that serves the dashboard website. The Homey app is a separate integration client for the container's public API; it does not contain a second dashboard.
+## Purpose
 
-## Development
+- Show the state of the home on a screen, without opening the Homey app.
+- Run Quick Actions and show notifications and camera or image popups from Homey Flows.
+- Let other systems send weather, notifications and popups through an API with Bearer tokens.
 
-Run dashboard commands from `docker/`:
+## Why a container next to Homey
 
-```bash
-cd docker
-npm ci
-npm run dev
-```
+- **Separate resources.** The dashboard runs on its own host, so Homey Pro keeps its resources for automation.
+- **Full web app.** A React interface, a Fastify API, Server-Sent Events and WebRTC camera streams are not limited by the Homey app runtime.
+- **Easy updates.** Rebuild the container with one script, and roll back by deploying a branch.
+- **Kiosk friendly.** Any browser on the local network can show the dashboard, for example a tablet in kiosk mode.
+- **Owned data.** Settings and notification state live in one Docker volume that you can back up.
 
-Build and test with `npm run typecheck`, `npm test` and `npm run build`.
+## Everything runs locally
 
-For local Compose development, run from the repository root:
+- Interface, API and client: React, Vite, Fastify, `homey-api`, Blockly (visual condition editor).
+- Icons: Material Design Icons (`@mdi/font`, `@mdi/svg`) and the weather icon packs, bundled in the build.
+- Sounds for popups: stored in `docker/public/sounds`.
+- Fonts: the system font stack, with no web font download.
+- Live video: WebRTC from Homey to the browser through the dashboard server.
+- Exception: the Swagger UI at `/api-docs/` loads its CSS and JavaScript from unpkg.com.
 
-```bash
-docker compose -f docker/compose.yaml up --build
-```
+## Documentation
 
-The root `.env.example` is the template for a private root-level `.env`. Never commit secrets.
-
-## Production deployment
-
-The production Compose file is `docker/compose.prod.yaml`. The production environment file remains at repository root and is referenced as `../.env`. The Compose project name is explicitly `homey_dashboard` to preserve the existing production named volume `homey_dashboard_dashboard_data`.
-
-The Ubuntu update script takes the branch as an argument, for example `~/bin/homey-dashboard-update.sh main`. `main` is the only long-lived branch; feature branches are merged into it. See the [developer guide](docs/developer-guide.md) for the deployment steps.
+- [User guide](docs/user-guide.md): using the dashboard, settings, popups and FAQ.
+- [Developer guide](docs/developer-guide.md): architecture, development, deployment, API and design system.
+- [API documentation](docs/api/): OpenAPI specification, Swagger UI and event reference.
