@@ -83,7 +83,7 @@ Real values go in the private root `.env`, which is never committed. `.env.examp
 | `NODE_ENV` | set by Compose | `development` or `production`. |
 | `DASHBOARD_PORT` | `5173` | Compose only: host port (and listen port in host mode). |
 
-- `HOMEY_ADDRESS` and `HOMEY_API_KEY` still appear in `.env.example`, but the server does not read them. Homey is configured in **Settings > General > Homey connection**.
+- Homey is configured in **Settings > General > Homey connection**, not in `.env`.
 - `WEATHER_API_TOKEN` has been removed. Weather updates use managed Bearer tokens.
 
 The Homey API token needs the `homey.logic.readonly` scope to read Logic variables; without it the Logic endpoint returns an error. The Homey address and token are saved in `DATA_DIR/homey-connection.json` (mode `0600`). The browser receives the address and whether a token is set, never the token. The connection state is one of `not-connected`, `connecting`, `online` or `offline`. Concurrent callers share one connection attempt, and a later request can reconnect. Homey being offline does not stop the process.
