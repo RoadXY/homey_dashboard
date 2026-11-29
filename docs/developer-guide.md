@@ -83,8 +83,7 @@ Real values go in the private root `.env`, which is never committed. `.env.examp
 | `NODE_ENV` | set by Compose | `development` or `production`. |
 | `DASHBOARD_PORT` | `5173` | Compose only: host port (and listen port in host mode). |
 
-- `HOMEY_ADDRESS` and `HOMEY_API_KEY` still appear in `.env.example`, but the server does not read them. Homey is configured in **Settings > General > Homey connection**.
-- `WEATHER_API_TOKEN` has been removed. Weather updates use managed Bearer tokens.
+- Homey is configured in **Settings > General > Homey connection**, not in `.env`.
 
 The Homey API token needs the `homey.logic.readonly` scope to read Logic variables; without it the Logic endpoint returns an error. The Homey address and token are saved in `DATA_DIR/homey-connection.json` (mode `0600`). The browser receives the address and whether a token is set, never the token. The connection state is one of `not-connected`, `connecting`, `online` or `offline`. Concurrent callers share one connection attempt, and a later request can reconnect. Homey being offline does not stop the process.
 
@@ -179,10 +178,10 @@ Both popup types follow the same rules:
 **Camera popup** (`POST /api/v1/camera-popup`, body `{ title, deviceId, expiresAt?, sound? }`, `deviceId` = Homey device UUID):
 
 - The camera must be available (409 otherwise) and have live video (400 for snapshot-only devices). The name comes from Homey.
-- Snapshots use Homey's public `ManagerImages`. Live video uses `ManagerVideos.videoOffer` and `videoKeepAlive`. Homey's built-in go2rtc repackages the stream as WebRTC without transcoding, so the browser must support the codec. The backend only signals; media goes directly from Homey to the browser on port 8555 (UDP, TCP fallback).
+- Snapshots use Homey's public `ManagerImages`. Live video uses `ManagerVideos.videoOffer` and `videoKeepAlive`. Homey's built-in go2rtc repackages the stream as WebRTC without transcoding, so the browser must support the codec. The backend only signals; media goes directly from Homey to the browser. Homey's go2rtc listens on port 8555 (UDP, TCP fallback); this repository does not configure that port.
 - `ManagerVideos` is private in Homey's API and may change with a firmware update. `getVideoUrl` is deliberately not used, because it returns the camera's raw stream URL.
 - The browser asks for an offer only for the active popup, sends a keep-alive about every 5 seconds and retries with backoff.
-- The backend path was verified against a live Homey Pro on 27 November 2026. Playback in the tablet browser is not yet confirmed (section 15). Diagnostics are at `/troubleshooting/camera/`: plain HTML and English, with no build step.
+- The backend path was verified against a live Homey Pro. Playback in the tablet browser is not yet confirmed (section 15). Diagnostics are at `/troubleshooting/camera/`: plain HTML and English, with no build step.
 
 **Image popup** (`POST /api/v1/image-popup`, body `{ title, contentType, image, expiresAt?, sound? }`):
 
@@ -240,7 +239,7 @@ Components never contain colour values. They use tokens defined at the top of `:
 - Add `settings-interactive` to the real interactive element (and `settings-interactive--text` to text fields).
 - Every dropdown uses `useDropdown(open, getContainer, onDismiss)` from `main.tsx`. It closes on an outside press and on Escape, and scrolls the selected option into view. Do not add separate listeners.
 
-Limits: only the dark theme exists. A theme switcher, stored preference and light theme are not implemented. Brand artwork, weather icon colours and severity tokens are intentional exceptions. The standard weather icon pack (`animated`) has its own renderer in `WeatherIcon`; change the other packs in `WeatherIconArtwork`, scoped to their classes, and keep the pack registry in `src/shared/weather-icons.ts`. Roughly 45 lines in `style.css` outside `:root` still contain literal colours; move them into tokens when you change those rules.
+Limits: only the dark theme exists. A theme switcher, stored preference and light theme are not implemented. Brand artwork, weather icon colours and severity tokens are intentional exceptions. The standard weather icon pack (`animated`) has its own renderer in `WeatherIcon`; change the other packs in `WeatherIconArtwork`, scoped to their classes, and keep the pack registry in `src/shared/weather-icons.ts`. More than 100 lines in `style.css` outside `:root` still contain literal colours; move them into tokens when you change those rules.
 
 ### Localization
 
@@ -311,7 +310,7 @@ Never copy the private key into the repository or a chat. Remove the public key 
 
 ## 13. Testing and CI
 
-- Vitest (`npm test` in `docker/`) covers the server modules `bearer-tokens`, `camera-popup`, `cameras`, `image-popup`, `mdns`, `measurement-tiles`, `notification-conditions`, `notifications`, `notifications-api`, `notifications-validation` and `weather-settings`; shared `weather-icons`; and client `notification-condition-blockly`.
+- Vitest (`npm test` in `docker/`) covers the server modules `bearer-tokens`, `camera-popup`, `cameras`, `image-popup`, `mdns`, `measurement-tiles`, `messages`, `notification-conditions`, `notifications`, `notifications-api`, `notifications-validation` and `weather-settings`; shared `weather-icons`; and client `notification-condition-blockly`.
 - Type checks: `npm run typecheck` in `docker/`; `npx tsc --noEmit` and `npm run lint` in `homey-app/`.
 - `ci.yml`: `npm ci`, typecheck, tests, Redocly lint of `docs/api/openapi.yaml`, build and Docker image build. It skips changes that touch only `homey-app/**`.
 - `homey-app-validate.yml`: lint and `homey app validate --level verified` for `homey-app/**` changes.
@@ -323,7 +322,7 @@ A passing CI run does not replace a live check on Homey or the server.
 
 Terms: **implemented** (in the code), **approved** (agreed, not built), **open** (not verified or not started).
 
-**Implemented:** the dashboard (clock and date, weather card with nine sources and four icon packs, measurement tiles, eight Quick Actions, notifications panel, error bar, camera and image popups, SSE updates); the settings with PIN (General, Quick actions, Notifications with the Blockly editor, Measurement tiles, Weather, integration tokens); the Notifications API v1 with managed tokens and expiry; the Homey Pro connection with realtime updates; Dutch and English localization; the Homey app's popup, notification and weather Flow cards and its dashboard device; camera snapshots and H.265 WebRTC through Homey, verified on a live Homey Pro on 27 November 2026.
+**Implemented:** the dashboard (clock and date, weather card with nine sources and four icon packs, measurement tiles, eight Quick Actions, notifications panel, error bar, camera and image popups, SSE updates); the settings with PIN (General, Quick actions, Notifications with the Blockly editor, Measurement tiles, Weather, integration tokens); the Notifications API v1 with managed tokens and expiry; the Homey Pro connection with realtime updates; Dutch and English localization; the Homey app's popup, notification and weather Flow cards and its dashboard device; camera snapshots and H.265 WebRTC through Homey, verified on a live Homey Pro.
 
 **Phase:** Phase 1 is still the active phase. One acceptance test is open: a fresh container start with no persistent data.
 
