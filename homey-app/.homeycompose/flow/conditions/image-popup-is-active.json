@@ -1,0 +1,17 @@
+{
+  "title": {
+    "en": "An image popup !{{is|is not}} shown on the dashboard",
+    "nl": "Er !{{wordt een|wordt geen}} afbeelding getoond op het dashboard"
+  },
+  "hint": {
+    "en": "True while an image popup is open on the dashboard. Combine it with the camera popup condition to check that no popup is shown yet.",
+    "nl": "Waar zolang er een afbeelding op het dashboard open is. Combineer deze voorwaarde met die van het camerabeeld om te controleren of er nog geen popup getoond wordt."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=dashboard"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "title": {
+    "en": "Close image popup",
+    "nl": "Sluit afbeelding"
+  },
+  "titleFormatted": {
+    "en": "Close the image popup",
+    "nl": "Sluit de afbeelding"
+  },
+  "hint": {
+    "en": "Closes the image popup that is open on the dashboard. Does nothing when no popup is open.",
+    "nl": "Sluit de afbeelding die op het dashboard open is. Doet niets als er geen popup open is."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=dashboard"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": {
+    "en": "A camera popup !{{is|is not}} shown on the dashboard",
+    "nl": "Er !{{wordt een|wordt geen}} camerabeeld getoond op het dashboard"
+  },
+  "hint": {
+    "en": "True while a camera popup is open on the dashboard. Use it together with other conditions, for example to check that a camera is shown while someone is at the door.",
+    "nl": "Waar zolang er een camerabeeld op het dashboard open is. Combineer het met andere voorwaarden, bijvoorbeeld om te controleren of een camera getoond wordt terwijl er iemand bij de deur is."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=dashboard"
+    }
+  ]
+}
