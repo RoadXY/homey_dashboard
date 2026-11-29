@@ -181,7 +181,7 @@ Both popup types follow the same rules:
 - Snapshots use Homey's public `ManagerImages`. Live video uses `ManagerVideos.videoOffer` and `videoKeepAlive`. Homey's built-in go2rtc repackages the stream as WebRTC without transcoding, so the browser must support the codec. The backend only signals; media goes directly from Homey to the browser. Homey's go2rtc listens on port 8555 (UDP, TCP fallback); this repository does not configure that port.
 - `ManagerVideos` is private in Homey's API and may change with a firmware update. `getVideoUrl` is deliberately not used, because it returns the camera's raw stream URL.
 - The browser asks for an offer only for the active popup, sends a keep-alive about every 5 seconds and retries with backoff.
-- The backend path was verified against a live Homey Pro. Playback in the tablet browser is not yet confirmed (section 15). Diagnostics are at `/troubleshooting/camera/`: plain HTML and English, with no build step.
+- The backend path was verified on a Homey Pro 2023. Playback in the tablet browser is not yet confirmed (section 15). Diagnostics are at `/troubleshooting/camera/`: plain HTML and English, with no build step.
 
 **Image popup** (`POST /api/v1/image-popup`, body `{ title, contentType, image, expiresAt?, sound? }`):
 
@@ -209,7 +209,7 @@ The dashboard merges these for display only; that does not transfer ownership. D
 - The backend is the only evaluator. The browser converts blocks to JSON and never evaluates conditions.
 - A `duration` node is a gate: its child must stay true for the set time. It is not a display timeout.
 
-### Visibility timeout (approved on 15 November 2026)
+### Visibility timeout
 
 - The editor has two root blocks: *Generate notification* (no timeout) and *Generate notification with timeout*. The timeout block offers exactly 1, 2, 5, 15 and 30 minutes and 1, 2, 4, 8, 12 and 24 hours. It has no "never" option.
 - The timer starts at the first trigger. The notification stays visible until the timer ends, even if its condition turns false.
@@ -322,9 +322,8 @@ A passing CI run does not replace a live check on Homey or the server.
 
 Terms: **implemented** (in the code), **approved** (agreed, not built), **open** (not verified or not started).
 
-**Implemented:** the dashboard (clock and date, weather card with nine sources and four icon packs, measurement tiles, eight Quick Actions, notifications panel, error bar, camera and image popups, SSE updates); the settings with PIN (General, Quick actions, Notifications with the Blockly editor, Measurement tiles, Weather, integration tokens); the Notifications API v1 with managed tokens and expiry; the Homey Pro connection with realtime updates; Dutch and English localization; the Homey app's popup, notification and weather Flow cards and its dashboard device; camera snapshots and H.265 WebRTC through Homey, verified on a live Homey Pro.
+**Implemented:** the dashboard (clock and date, weather card with nine sources and four icon packs, measurement tiles, eight Quick Actions, notifications panel, error bar, camera and image popups, SSE updates); the settings with PIN (General, Quick actions, Notifications with the Blockly editor, Measurement tiles, Weather, integration tokens); the Notifications API v1 with managed tokens and expiry; the Homey Pro connection with realtime updates; Dutch and English localization; the Homey app's popup, notification and weather Flow cards and its dashboard device; camera snapshots and H.265 WebRTC through Homey, verified on a Homey Pro 2023.
 
-**Phase:** Phase 1 is still the active phase. One acceptance test is open: a fresh container start with no persistent data.
 
 ## 15. Open items and known gaps
 
@@ -332,7 +331,8 @@ Terms: **implemented** (in the code), **approved** (agreed, not built), **open**
 - **Error area:** the red bar shows only Quick Action errors. The central area for all dashboard errors is approved but not implemented. Open decisions: deduplication, expiry, maximum visible errors, technical detail, and persistence across reloads.
 - **Camera:** H.265 playback in the tablet browser (Fully Kiosk on the Samsung Galaxy Tab A SM-T515) is not confirmed. Network access from the tablet to Homey on port 8555 is not confirmed. Camera tiles on the dashboard are not built.
 - **Doorbell:** no doorbell event trigger. Door opening is not built. It is approved only as a separate, explicit user action with confirmation, authorization and audit.
-- **Homey app:** the code and CI exist. The docs do not record that the app was installed and tested on the owner's Homey Pro, or that it was published. Publishing needs `HOMEY_PAT`.
+- **Homey app:** installed and tested on a Homey Pro 2023. Not yet published; publishing needs the repository secret `HOMEY_PAT`.
+- **Acceptance test:** a fresh container start with no persistent data has not been run yet.
 - **Events:** only the Notifications API v1 is implemented. Sound and presentation events from external systems are not.
 - **Themes:** no theme switcher, stored preference or second theme.
 - **Homey reconnect:** the watchdog is implemented; its behaviour after a real Homey outage is not recorded as tested.
