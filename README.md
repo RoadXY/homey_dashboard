@@ -1,3 +1,6 @@
+<img width="800" height="639" alt="homey_dashboard" src="https://github.com/user-attachments/assets/9f9269ea-159d-4afc-9f5f-e2b2378c3ead" />
+
+
 # Homey Dashboard
 
 A wall dashboard for Homey Pro. It shows the time, weather, measurements and Quick Actions, and it shows notifications and camera or image popups. It runs on a tablet or screen in the house.
