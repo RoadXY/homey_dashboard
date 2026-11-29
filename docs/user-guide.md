@@ -2,7 +2,7 @@
 
 This guide explains what the dashboard shows and how to use it. Installation, configuration and the API are described in the [Developer Guide](developer-guide.md).
 
-**Tested setup:** the dashboard is developed and tested on a de-Googled Samsung Galaxy Tab A (model SM-515t) with Fully Kiosk Browser (Plus licence).
+**Tested setup:** the dashboard is developed and tested on a de-Googled Samsung Galaxy Tab A (model SM-T515) with Fully Kiosk Browser (Plus licence).
 
 ## 1. What the dashboard shows
 

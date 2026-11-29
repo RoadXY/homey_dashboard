@@ -35,3 +35,4 @@ It has two parts:
 - [User guide](docs/user-guide.md): using the dashboard, settings, popups and FAQ.
 - [Developer guide](docs/developer-guide.md): architecture, development, deployment, API and design system.
 - [API documentation](docs/api/): OpenAPI specification, Swagger UI and event reference.
+- [Swagger UI on GitHub Pages](https://roadxy.github.io/homey_dashboard/): the same API reference, available when the dashboard container cannot reach the internet.
