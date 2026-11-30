@@ -1,9 +1,10 @@
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createConnection } from "node:net";
 import { HomeyAPI } from "homey-api";
 import dgram from "node:dgram";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export type HomeyConnectionConfig = { address: string; token: string };
 export type HomeyConnectionPublic = { address: string; tokenConfigured: boolean };
@@ -31,8 +32,7 @@ export async function saveHomeyConnectionConfig(input: unknown): Promise<HomeyCo
   const token = typeof value.token === "string" && value.token.trim() ? value.token.trim() : current.token;
   if (address && !/^(https?:\/\/)?[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(address)) throw new LocalizedError("homeyConnection.invalidHost");
   await mkdir(dirname(configFile), { recursive: true });
-  await writeFile(configFile, JSON.stringify({ address, token }, null, 2) + "\n", { mode: 0o600 });
-  await chmod(configFile, 0o600);
+  await writeFileAtomic(configFile, JSON.stringify({ address, token }, null, 2) + "\n");
   return { address, tokenConfigured: Boolean(token) };
 }
 

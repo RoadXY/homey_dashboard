@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { DEFAULT_WEATHER_ICON_ANIMATION, DEFAULT_WEATHER_ICON_PACK, normalizeWeatherIconPack, type WeatherIconPackId } from "../shared/weather-icons.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export type WeatherSource =
   | { type: "device"; deviceId: string; capabilityId: string }
@@ -60,6 +61,6 @@ export async function readWeatherSettings(): Promise<WeatherSettings> {
 export async function saveWeatherSettings(input: unknown): Promise<WeatherSettings> {
   const settings = normalizeWeatherSettings(input);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(settings, null, 2) + "\n", "utf8");
+  await writeFileAtomic(file, JSON.stringify(settings, null, 2) + "\n", 0o644);
   return settings;
 }

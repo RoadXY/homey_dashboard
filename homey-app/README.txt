@@ -1,1 +1,1 @@
-Controls several functions of the Homey Dashboard docker container
+Controls several functions of the Simple Dashboard docker container

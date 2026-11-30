@@ -45,7 +45,7 @@ interface DiscoveryStatus {
 export default class DashboardDriver extends Homey.Driver {
 
   async onInit() {
-    this.log('Homey Dashboard driver initialized');
+    this.log('Simple Dashboard driver initialized');
   }
 
   async onPair(session: Homey.Driver.PairSession) {
@@ -66,7 +66,7 @@ export default class DashboardDriver extends Homey.Driver {
       const results = Object.values(strategy.getDiscoveryResults()) as unknown as MdnsResult[];
       return results.map((result) => ({
         id: result.id,
-        name: result.name ?? 'Homey Dashboard',
+        name: result.name ?? 'Simple Dashboard',
         host: result.address,
         port: result.port ?? DEFAULT_PORT,
       }));
@@ -114,7 +114,7 @@ export default class DashboardDriver extends Homey.Driver {
       }
 
       selected = {
-        name: input.name?.trim() || `Homey Dashboard (${host})`,
+        name: input.name?.trim() || `Simple Dashboard (${host})`,
         data: { id: input.id ?? `manual:${host}:${port}` },
         settings: { host, port, token },
       };

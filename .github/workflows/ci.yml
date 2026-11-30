@@ -42,4 +42,4 @@ jobs:
         run: npm run build
       - name: Build production Docker image
         working-directory: .
-        run: docker build --file docker/Dockerfile --target runtime -t homey-dashboard:ci docker
+        run: docker build --file docker/Dockerfile --target runtime -t simple-dashboard:ci docker

@@ -1,6 +1,6 @@
-# Homey Dashboard – Developer Guide
+# Simple Dashboard – Developer Guide
 
-This is the technical reference for maintaining and extending the Homey Dashboard. The [User Guide](user-guide.md) covers the dashboard from the user's side. Rules for AI coding assistants are in [CLAUDE.md](../CLAUDE.md).
+This is the technical reference for maintaining and extending the Simple Dashboard. The [User Guide](user-guide.md) covers the dashboard from the user's side. Rules for AI coding assistants are in [CLAUDE.md](../CLAUDE.md).
 
 This guide describes the code on `main`. Approved but unbuilt items are marked in section 15.
 
@@ -37,7 +37,7 @@ Homey app (`homey-app/`):
 
 - `app.ts`: lifecycle and Flow card listeners. Cards are defined in `.homeycompose/flow/`.
 - `api.ts`: the app's own handlers (`getNotifications`, `deleteNotification`), declared in `app.json`.
-- `drivers/dashboard/`: one device per dashboard. Pairing asks for host, port and a managed token. Discovery uses mDNS `_homey-dashboard._tcp`.
+- `drivers/dashboard/`: one device per dashboard. Pairing asks for host, port and a managed token. Discovery uses mDNS `_simple-dashboard._tcp`.
 - `lib/dashboard-api/`: typed client and `schema.ts`, generated from `api/openapi.yaml`.
 - `.homeycompose/` is the source of `app.json`, which is generated. Edit the source.
 
@@ -56,7 +56,7 @@ Dashboard, run from `docker/`:
 | `npm run typecheck` | `tsc -b --pretty` over the project. |
 | `npm test` | Runs the Vitest suite once. |
 
-Local Compose, from the repository root: `docker compose -f docker/compose.yaml up --build`. It uses project `homey_dashboard_dev`, mounts the source and disables mDNS.
+Local Compose, from the repository root: `docker compose -f docker/compose.yaml up --build`. It uses project `simple_dashboard_dev`, mounts the source and disables mDNS.
 
 Homey app, run from `homey-app/`:
 
@@ -89,7 +89,7 @@ The Homey API token needs the `homey.logic.readonly` scope to read Logic variabl
 
 ## 4. Persistent data
 
-In production everything persistent is in the Docker volume `dashboard_data` (named `homey_dashboard_dashboard_data` on the server), mounted at `/app/data`.
+In production everything persistent is in the Docker volume `dashboard_data` (named `simple_dashboard_dashboard_data` on the server), mounted at `/app/data`.
 
 | File or directory | Contents |
 |---|---|
@@ -105,6 +105,7 @@ In production everything persistent is in the Docker volume `dashboard_data` (na
 | `settings-session.key` | 48 random bytes that sign the settings cookie (mode `0600`). |
 | `locales/` | Language registry and dictionaries (section 10). |
 
+- Every write goes through `writeFileAtomic` (`docker/src/server/atomic-file.ts`): the data goes to a temporary file, is flushed to disk, and then replaces the file with `rename`. Never write a data file directly.
 - Popups and their images are in memory only. Blockly duration and timeout timers are in memory only.
 - Back up the volume before destructive maintenance. An image rebuild is not a backup.
 - On the first start after the token rename, `weather/tokens.json` is copied to `bearer-tokens/tokens.json`. The old file is kept.
@@ -264,11 +265,11 @@ Limits: only the dark theme exists. A theme switcher, stored preference and ligh
 
 | File | Use |
 |---|---|
-| `compose.yaml` | Development. Project `homey_dashboard_dev`, dev server, source mounted, port 5173 published. |
-| `compose.prod.yaml` | Production, recommended. Project `homey_dashboard`, `network_mode: host`, `PORT=${DASHBOARD_PORT:-5173}`, volume `dashboard_data`, mDNS on by default. |
+| `compose.yaml` | Development. Project `simple_dashboard_dev`, dev server, source mounted, port 5173 published. |
+| `compose.prod.yaml` | Production, recommended. Project `simple_dashboard`, `network_mode: host`, `PORT=${DASHBOARD_PORT:-5173}`, volume `dashboard_data`, mDNS on by default. |
 | `compose.prod.bridge.yaml` | Alternative with a bridge network and a published port. mDNS is off, because bridge networks do not forward multicast. Never combine with `compose.prod.yaml`. |
 
-All three use `env_file: ../.env` and build with context `docker/`. The production project name is fixed to `homey_dashboard`, which keeps the existing volume.
+All three use `env_file: ../.env` and build with context `docker/`. The production project name is fixed to `simple_dashboard`, which keeps the existing volume.
 
 ### Image
 
@@ -276,9 +277,9 @@ All three use `env_file: ../.env` and build with context `docker/`. The producti
 
 ### Update script
 
-On the Ubuntu server, `~/bin/homey-dashboard-update.sh <branch>` updates the dashboard in `/opt/homey_dashboard`. The branch argument is required, for example `~/bin/homey-dashboard-update.sh main`. The script checks out and pulls that branch, validates the production Compose configuration, rebuilds and restarts the `dashboard` service with `docker/compose.prod.yaml`, and then checks container status, `/api/health`, `/api-docs/` and `/api-docs/openapi.yaml`, and `/api/homey/status`.
+On the Ubuntu server, `~/bin/simple-dashboard-update.sh <branch>` updates the dashboard in `/opt/simple-dashboard`. The branch argument is required, for example `~/bin/simple-dashboard-update.sh main`. The script checks out and pulls that branch, validates the production Compose configuration, rebuilds and restarts the `dashboard` service with `docker/compose.prod.yaml`, and then checks container status, `/api/health`, `/api-docs/` and `/api-docs/openapi.yaml`, and `/api/homey/status`.
 
-A reference copy is in `docker/scripts/homey-dashboard-update.sh`. The copy in `~/bin` on the server must match it. Change both, and document any change to its steps here. The production environment file is `/opt/homey_dashboard/.env`. It is not in Git or in the build context. Do not copy, print or delete it.
+A reference copy is in `docker/scripts/simple-dashboard-update.sh`. The copy in `~/bin` on the server must match it. Change both, and document any change to its steps here. The production environment file is `/opt/simple-dashboard/.env`. It is not in Git or in the build context. Do not copy, print or delete it.
 
 ### Branch policy
 

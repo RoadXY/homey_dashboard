@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export type MeasurementTileSource =
   | { type: "device"; deviceId: string; capabilityId: string }
@@ -55,7 +56,7 @@ export async function readMeasurementTiles(): Promise<MeasurementTileSettings> {
 export async function saveMeasurementTiles(input: unknown): Promise<MeasurementTileSettings> {
   const settings = normalize(input);
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, JSON.stringify(settings, null, 2) + "\n", { mode: 0o600 });
+  await writeFileAtomic(file, JSON.stringify(settings, null, 2) + "\n");
   return settings;
 }
 

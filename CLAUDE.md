@@ -4,7 +4,7 @@ Instructions for AI coding assistants working in this repository.
 
 ## Project
 
-Homey Dashboard shows Homey Pro 2023 data (weather, measurements, quick actions, notifications, camera and image popups) on a wall tablet. A Docker container on a home Ubuntu server runs the dashboard; a companion Homey Pro app sends it commands.
+Simple Dashboard shows Homey Pro 2023 data (weather, measurements, quick actions, notifications, camera and image popups) on a wall tablet. A Docker container on a home Ubuntu server runs the dashboard; a companion Homey Pro app sends it commands.
 The repository is public. The dashboard is the only runtime that serves the website; the Homey app is an API client.
 
 Read first: [docs/developer-guide.md](docs/developer-guide.md) (architecture, API, design system) and [docs/user-guide.md](docs/user-guide.md) (what users see).
@@ -48,7 +48,7 @@ Run the checks that match what you changed. A green build does not replace a liv
 
 ## Deployment and server
 
-- Production is updated with `~/bin/homey-dashboard-update.sh <branch>` on the owner's Ubuntu server. The script takes the branch as its argument.
+- Production is updated with `~/bin/simple-dashboard-update.sh <branch>` on the owner's Ubuntu server. The script takes the branch as its argument.
 - The production Compose file is `docker/compose.prod.yaml`. Do not combine it with `docker/compose.prod.bridge.yaml`.
 - SSH access is configured on the owner's workstation. Ask the owner before any change on the server.
 - Never write real IP addresses, host names, user names, key names or file paths from the server into the repository. Use placeholders such as `<server-ip>`, `<server-user>` and `<server-alias>`.

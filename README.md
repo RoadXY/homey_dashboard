@@ -1,6 +1,6 @@
-# Homey Dashboard
+# Simple Dashboard
 
-Monorepository for the Homey Dashboard product: the Docker-hosted dashboard for Homey Pro 2023 and its companion Homey app.
+Monorepository for the Simple Dashboard product: the Docker-hosted dashboard for Homey Pro 2023 and its companion Homey app.
 
 ## Repository layout
 
@@ -33,6 +33,6 @@ The root `.env.example` is the template for a private root-level `.env`. Never c
 
 ## Production deployment
 
-The production Compose file is `docker/compose.prod.yaml`. The production environment file remains at repository root and is referenced as `../.env`. The Compose project name is explicitly `homey_dashboard` to preserve the existing production named volume `homey_dashboard_dashboard_data`.
+The production Compose file is `docker/compose.prod.yaml`. The production environment file remains at repository root and is referenced as `../.env`. The Compose project name is explicitly `simple_dashboard` to preserve the existing production named volume `simple_dashboard_dashboard_data`.
 
-The Ubuntu update script takes the branch as an argument, for example `~/bin/homey-dashboard-update.sh main`. `main` is the only long-lived branch; feature branches are merged into it. See the [developer guide](docs/developer-guide.md) for the deployment steps.
+The Ubuntu update script takes the branch as an argument, for example `~/bin/simple-dashboard-update.sh main`. `main` is the only long-lived branch; feature branches are merged into it. See the [developer guide](docs/developer-guide.md) for the deployment steps.

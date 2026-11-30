@@ -1,5 +1,5 @@
 {
-    "id": "nl.inversion.homeydashboard",
+    "id": "nl.inversion.simpledashboard",
     "version": "1.0.0",
     "compatibility": ">=12.4.0",
     "sdk": 3,
@@ -8,12 +8,12 @@
         "local"
     ],
     "name": {
-        "en": "Homey Dashboard Controller",
-        "nl": "Homey Dashboard Controller"
+        "en": "Simple Dashboard Controller",
+        "nl": "Simple Dashboard Controller"
     },
     "description": {
-        "en": "Controls several functions of the Homey Dashboard docker container",
-        "nl": "Bedient functies van de Homey Dashboard docker-container"
+        "en": "Controls several functions of the Simple Dashboard docker container",
+        "nl": "Bedient functies van de Simple Dashboard docker-container"
     },
     "category": [
         "tools"
@@ -38,10 +38,10 @@
         }
     },
     "bugs": {
-        "url": "https://github.com/RoadXY/homey_dashboard/issues"
+        "url": "https://github.com/RoadXY/simple-dashboard/issues"
     },
-    "support": "https://github.com/RoadXY/homey_dashboard/issues",
-    "source": "https://github.com/RoadXY/homey_dashboard/",
+    "support": "https://github.com/RoadXY/simple-dashboard/issues",
+    "source": "https://github.com/RoadXY/simple-dashboard/",
     "homepage": "https://www.inversion.nl",
     "api": {
         "getNotifications": {

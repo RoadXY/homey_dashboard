@@ -6,7 +6,7 @@ export const DEFAULT_PORT = 5173;
 const SETUP_MESSAGE = 'Vul het IP-adres en de API-token in via de instellingen.';
 
 /**
- * One device per Homey Dashboard container. Connection details live in the
+ * One device per Simple Dashboard container. Connection details live in the
  * device settings so they can be changed after pairing.
  */
 export default class DashboardDevice extends Homey.Device {
@@ -21,14 +21,14 @@ export default class DashboardDevice extends Homey.Device {
       }
       await this.setAvailable();
     } catch (error) {
-      this.error('Initialising Homey Dashboard device failed', error);
+      this.error('Initialising Simple Dashboard device failed', error);
     }
   }
 
   /** Throws when the device is not configured yet; flow cards rely on this. */
   getClient(): DashboardClient {
     if (!this.client) {
-      throw new Error('Homey Dashboard device is not configured (host or token missing)');
+      throw new Error('Simple Dashboard device is not configured (host or token missing)');
     }
     return this.client;
   }

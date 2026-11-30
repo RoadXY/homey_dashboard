@@ -1,6 +1,6 @@
-# Homey Dashboard Controller – Homey app
+# Simple Dashboard Controller – Homey app
 
-This is the companion Homey Pro app for the Homey Dashboard Docker application.
+This is the companion Homey Pro app for the Simple Dashboard Docker application.
 
 The Homey app is a separate TypeScript / Homey SDK v3 project. It connects to one or more dashboard containers through their documented HTTP API. The Docker application remains the only runtime that serves the dashboard website; this app does not contain a second dashboard frontend.
 

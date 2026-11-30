@@ -9,7 +9,7 @@ export type NotificationSeverity = components['schemas']['NotificationSeverity']
 export type ApiNotification = components['schemas']['ApiNotification'];
 
 export interface DashboardConnection {
-  /** IP address or hostname of the Homey Dashboard container. */
+  /** IP address or hostname of the Simple Dashboard container. */
   host: string;
   /** HTTP port of the dashboard (DASHBOARD_PORT, default 5173). */
   port: number;
@@ -77,7 +77,7 @@ function parseBody(text: string): unknown {
 }
 
 /**
- * Typed client for the Homey Dashboard integration API (/api/v1) plus the
+ * Typed client for the Simple Dashboard integration API (/api/v1) plus the
  * public GET /api/weather and GET /api/health endpoints.
  */
 export class DashboardClient {

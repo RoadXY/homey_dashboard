@@ -20,10 +20,11 @@ import { closeImagePopup, getActiveImagePopup, getActiveImagePopupImage, imagePo
 import os from "node:os";
 import { EventEmitter } from "node:events";
 import { statfs } from "node:fs/promises";
-import { readFile, mkdir, readdir, copyFile, writeFile } from "node:fs/promises";
-import { randomUUID, randomBytes, createHmac, timingSafeEqual } from "node:crypto";
+import { readFile, mkdir, readdir } from "node:fs/promises";
+import { randomBytes, createHmac, timingSafeEqual } from "node:crypto";
 import { startMdnsDiscovery } from "./mdns.js";
 import { localizedErrorMessage, translate, type MessageKey, type ServerLanguage } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 const app = Fastify({ logger: true });
 const port = Number(process.env.PORT ?? 3000);
@@ -92,25 +93,19 @@ async function initializeSettingsSessionSecret(): Promise<void> {
     return;
   }
   const generated = randomBytes(48);
-  try {
-    await writeFile(secretPath, generated, { flag: "wx", mode: 0o600 });
-    settingsSessionSecret = generated;
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    settingsSessionSecret = await readFile(secretPath);
-    if (settingsSessionSecret.length < 32) throw new Error("Settings session key is invalid; inspect the persistent data volume.");
-  }
+  await writeFileAtomic(secretPath, generated);
+  settingsSessionSecret = generated;
 }
 
 app.get("/api/health/live", async () => ({
   status: "ok",
-  application: "homey-dashboard",
+  application: "simple-dashboard",
   uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
 }));
 
 app.get("/api/health/ready", async () => ({
   status: "ready",
-  application: "homey-dashboard",
+  application: "simple-dashboard",
   uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
 }));
 
@@ -119,7 +114,7 @@ app.get("/api/health/ready", async () => ({
 app.get("/api/health", async () => ({
   status: "ok",
   readiness: "ready",
-  application: "homey-dashboard",
+  application: "simple-dashboard",
   uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
   homey: getHomeyStatus().state,
 }));
@@ -166,7 +161,7 @@ async function initializeLocaleFiles(): Promise<void> {
     const source = join(defaultLocaleDirectory, file);
     const target = join(localeDirectory, file);
     if (!existsSync(target)) {
-      await copyFile(source, target);
+      await writeFileAtomic(target, await readFile(source, "utf8"));
       continue;
     }
     if (!file.endsWith(".json")) continue;
@@ -190,8 +185,8 @@ async function initializeLocaleFiles(): Promise<void> {
         delete merged["weather.condition.wind"];
       }
       const serialized = JSON.stringify(merged, null, 2) + "\n";
-      if (serialized !== JSON.stringify(current, null, 2) + "\\n") {
-        await writeFile(target, serialized, { mode: 0o600 });
+      if (serialized !== JSON.stringify(current, null, 2) + "\n") {
+        await writeFileAtomic(target, serialized);
       }
     } catch (error) {
       app.log.warn({ file, error }, "Could not merge default locale file; preserving existing file.");

@@ -1,10 +1,11 @@
-import { readFile, readdir, mkdir, writeFile, rename } from "node:fs/promises";
+import { readFile, readdir, mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { randomUUID } from "node:crypto";
+import {  } from "node:crypto";
 import { getHomeyDeviceCapabilityValues, getHomeyLogicVariablesByIds } from "./homey.js";
 import { getActiveApiNotifications } from "./notifications-api.js";
 import { evaluateDurationGate, isScheduleActive, isValidScheduleCondition, nextScheduleTransition, type ConditionResult, type ScheduleCondition } from "./notification-conditions.js";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 type Severity = "critical" | "warning" | "info";
 type ExpectedType = "boolean" | "number" | "string";
@@ -257,12 +258,8 @@ export async function saveNotificationConfigsForSettings(value: unknown): Promis
   const deletedIds = defaults.filter((config) => !savedIds.has(config.id)).map((config) => config.id);
   const directory = join(process.env.DATA_DIR ?? join(process.cwd(), "data"));
   await mkdir(directory, { recursive: true });
-  const configTemporaryPath = join(directory, `notifications.${randomUUID()}.tmp`);
-  const deletedTemporaryPath = join(directory, `notifications-deleted.${randomUUID()}.tmp`);
-  await writeFile(configTemporaryPath, JSON.stringify(configs, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
-  await writeFile(deletedTemporaryPath, JSON.stringify(deletedIds, null, 2) + "\n", { encoding: "utf8", mode: 0o600 });
-  await rename(deletedTemporaryPath, notificationDeletedPath);
-  await rename(configTemporaryPath, notificationOverridePath);
+  await writeFileAtomic(notificationDeletedPath, JSON.stringify(deletedIds, null, 2) + "\n");
+  await writeFileAtomic(notificationOverridePath, JSON.stringify(configs, null, 2) + "\n");
   return configs;
 }
 

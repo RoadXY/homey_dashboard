@@ -1,16 +1,17 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { networkInterfaces } from "node:os";
 import { join } from "node:path";
 import dgram, { type RemoteInfo, type Socket } from "node:dgram";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
-export const MDNS_SERVICE_TYPE = "_homey-dashboard._tcp.local.";
+export const MDNS_SERVICE_TYPE = "_simple-dashboard._tcp.local.";
 export const MDNS_ENUMERATION_TYPE = "_services._dns-sd._udp.local.";
 export const MDNS_MULTICAST_ADDRESS = "224.0.0.251";
 export const MDNS_PORT = 5353;
-const INSTANCE_PREFIX = "Homey Dashboard - ";
+const INSTANCE_PREFIX = "Simple Dashboard - ";
 const IDENTITY_FILE = "installation.json";
 const RECORD_TTL_SECONDS = 120;
 
@@ -70,9 +71,7 @@ export async function createOrLoadInstallationIdentity(
   };
 
   if (!identity || identity.id !== next.id || identity.name !== next.name) {
-    const temporaryPath = `${identityPath}.tmp`;
-    await writeFile(temporaryPath, JSON.stringify(next, null, 2) + "\n", { mode: 0o600 });
-    await rename(temporaryPath, identityPath);
+    await writeFileAtomic(identityPath, JSON.stringify(next, null, 2) + "\n");
   }
   return next;
 }
@@ -191,7 +190,7 @@ export function buildMdnsRecords(identity: InstallationIdentity, port: number) {
   // Container hostnames can change on recreation and are not guaranteed to be
   // resolvable through mDNS. The matching A records below publish this target
   // directly on every eligible host-network IPv4 interface.
-  const hostLabel = "homey-dashboard-" + identity.id.slice(0, 8);
+  const hostLabel = "simple-dashboard-" + identity.id.slice(0, 8);
   const hostName = hostLabel + ".local.";
   const srvData = Buffer.concat([uint16(0), uint16(0), uint16(port), encodeName(hostName)]);
   const addresses = getAdvertisedAddresses();

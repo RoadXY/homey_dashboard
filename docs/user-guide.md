@@ -1,4 +1,4 @@
-# Homey Dashboard – User Guide
+# Simple Dashboard – User Guide
 
 This guide explains what the dashboard shows and how to use it. Installation, configuration and the API are described in the [Developer Guide](developer-guide.md).
 

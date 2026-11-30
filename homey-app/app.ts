@@ -107,11 +107,11 @@ function idOf(value: string | { id: string }): string {
   return typeof value === 'string' ? value.trim() : value.id;
 }
 
-export default class HomeyDashboardApp extends Homey.App {
+export default class SimpleDashboardApp extends Homey.App {
 
   async onInit() {
     this.registerFlowCards();
-    this.log('Homey Dashboard Controller initialized');
+    this.log('Simple Dashboard Controller initialized');
   }
 
   private registerFlowCards() {

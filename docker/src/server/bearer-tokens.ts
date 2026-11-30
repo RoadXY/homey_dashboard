@@ -1,7 +1,8 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
-import { access, chmod, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 /**
  * Bearer tokens for the external dashboard API (Homey Flows, scripts). They are stored as
@@ -30,8 +31,7 @@ async function migrateLegacyTokenFile(): Promise<void> {
   }
   try {
     await mkdir(dirname(tokenFile), { recursive: true });
-    await copyFile(legacyTokenFile, tokenFile);
-    await chmod(tokenFile, 0o600);
+    await writeFileAtomic(tokenFile, await readFile(legacyTokenFile, "utf8"));
   } catch {
     // No legacy file: nothing to migrate.
   }
@@ -51,7 +51,7 @@ async function readTokens(): Promise<StoredToken[]> {
 async function saveTokens(tokens: StoredToken[]): Promise<void> {
   const operation = writeQueue.then(async () => {
     await mkdir(dirname(tokenFile), { recursive: true });
-    await writeFile(tokenFile, JSON.stringify(tokens, null, 2) + "\n", { mode: 0o600 });
+    await writeFileAtomic(tokenFile, JSON.stringify(tokens, null, 2) + "\n");
   });
   writeQueue = operation.catch(() => undefined);
   await operation;

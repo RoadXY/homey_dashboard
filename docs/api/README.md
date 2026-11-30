@@ -1,4 +1,4 @@
-# Homey Dashboard API documentation
+# Simple Dashboard API documentation
 
 - `openapi.yaml` is the version-controlled API contract.
 - `index.html` loads Swagger UI to provide a searchable, interactive API reference.
