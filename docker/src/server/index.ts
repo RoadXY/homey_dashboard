@@ -27,7 +27,7 @@ import { localizedErrorMessage, translate, type MessageKey, type ServerLanguage 
 import { writeFileAtomic } from "./atomic-file.js";
 
 const app = Fastify({ logger: true });
-const port = Number(process.env.PORT ?? 3000);
+const port = Number(process.env.PORT ?? 5173);
 const host = process.env.HOST ?? "0.0.0.0";
 
 const startedAt = Date.now();
