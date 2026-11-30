@@ -224,12 +224,14 @@ function App() {
         fetch("/api/homey/status"), fetch("/api/homey/readings"), fetch("/api/homey/logic"),
         fetch("/api/weather").catch(() => null), fetch("/api/dashboard/weather-values").catch(() => null), fetch("/api/settings/language").catch(() => null), fetch("/api/system/status").catch(() => null),
       ]);
+      // The Homey status must reach the page even when readings or logic are unavailable
+      // (for example before Homey is configured); the onboarding wizard depends on it.
+      if (statusResponse.ok) setHomey(await statusResponse.json() as HomeyStatus);
       if (!statusResponse.ok || !readingsResponse.ok || !logicResponse.ok) throw new Error(translate(resolveLocale(dashboardLanguage, homeyLanguage), "dashboard.homeyDataUnavailable"));
-      const [statusData, readingsData, logicData] = await Promise.all([
-        statusResponse.json() as Promise<HomeyStatus>, readingsResponse.json() as Promise<DeviceReadings>,
-        logicResponse.json() as Promise<LogicResponse>,
+      const [readingsData, logicData] = await Promise.all([
+        readingsResponse.json() as Promise<DeviceReadings>, logicResponse.json() as Promise<LogicResponse>,
       ]);
-      setHomey(statusData); setReadings(readingsData); setLogic(logicData);
+      setReadings(readingsData); setLogic(logicData);
       if (systemResponse?.ok) {
         const system = await systemResponse.json() as { homeyLanguage?: string | null };
         setHomeyLanguage(system.homeyLanguage ?? null);
