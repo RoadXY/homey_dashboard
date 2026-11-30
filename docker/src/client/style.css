@@ -640,6 +640,7 @@ body {
 /* Onboarding wizard: normal-size fields, label above the input. */
 .onboarding-field { display:flex; flex-direction:column; gap:6px; color:var(--settings-text-label); font-size:16px; }
 .onboarding-card input { height:44px; font-size:16px; letter-spacing:normal; }
+.onboarding-form { display:flex; flex-direction:column; gap:16px; }
 .settings-actions { display:flex; justify-content:space-between; gap:10px; margin-top:8px; }.settings-actions button { padding:0 14px; }
 .settings-error { color:var(--color-danger-text); font-size:14px; }
 .modal-backdrop { position:fixed; inset:0; display:grid; place-items:center; background:var(--settings-modal-backdrop); z-index:20; }
