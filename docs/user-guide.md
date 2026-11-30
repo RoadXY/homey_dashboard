@@ -2,6 +2,8 @@
 
 This guide explains what the dashboard shows and how to use it. Installation, configuration and the API are described in the [Developer Guide](developer-guide.md).
 
+**Tested setup:** the dashboard is developed and tested on a de-Googled Samsung Galaxy Tab A (model SM-T515) with Fully Kiosk Browser (Plus licence).
+
 ## 1. What the dashboard shows
 
 - **Clock and date.** The time and date format follow your settings.
@@ -141,10 +143,7 @@ An image popup shows one picture that was sent with a flow. It has no live video
 No. A new popup replaces the one that is open. A camera popup and an image popup replace each other.
 
 **How do I close a popup?**
-Press the × in the popup, press Escape, or wait until the countdown ends. A popup without a countdown stays open until it is closed, replaced or dismissed.
+Press the × in the popup, press Escape, or wait until the countdown ends. A Homey Flow can also close it with the **Close camera popup** or **Close image popup** card. A popup without a countdown stays open until it is closed, replaced or dismissed.
 
 **Why does an error message stay on the screen?**
 The notification timeout is set to **Never** on a new installation. Change it in **General > Notifications > Timeout to hide automatically**. Active Homey notifications stay visible as long as their condition is true.
-
-**Why is the list in a dropdown not at the top?**
-When a dropdown opens, it scrolls to the selected item, so you see your current choice.
