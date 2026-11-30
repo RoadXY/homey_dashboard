@@ -150,6 +150,8 @@ function App() {
   const [cameraPopup, setCameraPopup] = React.useState<CameraPopupState | null>(null);
   const [imagePopup, setImagePopup] = React.useState<ImagePopupState | null>(null);
   const [homey, setHomey] = React.useState<HomeyStatus | null>(null);
+  // Set once the onboarding wizard has saved a working Homey connection in this session.
+  const [onboardingDone, setOnboardingDone] = React.useState(false);
   const [dashboardLanguage, setDashboardLanguage] = React.useState("automatic");
   const [notificationTimeout, setNotificationTimeout] = React.useState<NotificationTimeout>("never");
   const [homeyLanguage, setHomeyLanguage] = React.useState<string | null>(null);
@@ -463,6 +465,16 @@ function App() {
           setSettingsUnlocked(true); setPinError("");
         } catch (error) { setPinError(error instanceof Error ? error.message : translate(locale, "settings.pinError")); }
       }} />;
+  // First start: no Homey is configured yet, so the wizard replaces the dashboard.
+  if (homey?.state === "not-connected" && !onboardingDone) return <OnboardingWizard locale={locale} onConnected={() => {
+    setOnboardingDone(true);
+    window.history.pushState({}, "", "/settings/general");
+    currentRouteRef.current = "/settings/general";
+    setSettingsPath("/settings/general");
+    setSettingsUnlocked(true);
+    setSettingsOpen(true);
+    void refresh();
+  }} />;
   return (
     <main className="dashboard">
       <section className="left-column" aria-label={t("dashboard.aria")}>
@@ -553,6 +565,129 @@ function App() {
       </section>
       <CameraPopup popup={cameraPopup} locale={locale} t={t} onClose={() => setCameraPopup(null)} />
       <ImagePopup popup={imagePopup} locale={locale} t={t} onClose={() => setImagePopup(null)} />
+    </main>
+  );
+}
+
+type OnboardingStep = "intro" | "pin" | "discover" | "token" | "check";
+type HomeyTestResult = { status: "success" | "warning" | "failed"; errorKey?: string };
+
+/**
+ * First-start wizard. It reuses the settings endpoints (discover, test, save), so it
+ * unlocks the settings session with the PIN first and then saves only a connection
+ * that passed the check.
+ */
+function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected: () => void }) {
+  const t = (key: string) => translate(locale, key);
+  const [step, setStep] = React.useState<OnboardingStep>("intro");
+  const [pin, setPin] = React.useState("");
+  const [pinError, setPinError] = React.useState("");
+  const [address, setAddress] = React.useState("");
+  const [token, setToken] = React.useState("");
+  const [devices, setDevices] = React.useState<Array<{ name: string; address: string }>>([]);
+  const [busy, setBusy] = React.useState(false);
+  const [result, setResult] = React.useState<HomeyTestResult | null>(null);
+  const [saveError, setSaveError] = React.useState("");
+
+  const unlock = async () => {
+    setBusy(true); setPinError("");
+    try {
+      const response = await fetch("/api/settings/unlock", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin }) });
+      if (!response.ok) throw new Error(t("settings.pinDenied"));
+      setStep("discover");
+    } catch (error) {
+      setPinError(error instanceof Error ? error.message : t("settings.pinError"));
+    } finally { setBusy(false); }
+  };
+
+  const discover = async () => {
+    setBusy(true); setDevices([]);
+    try {
+      const response = await fetch("/api/settings/homey-connection/discover", { method: "POST" });
+      const data = await response.json() as { devices?: Array<{ name: string; address: string }> };
+      setDevices(data.devices ?? []);
+    } catch { setDevices([]); }
+    finally { setBusy(false); }
+  };
+
+  const check = async () => {
+    setBusy(true); setResult(null); setSaveError("");
+    try {
+      const response = await fetch("/api/settings/homey-connection/test", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address, token }) });
+      const data = await response.json() as HomeyTestResult;
+      setResult(data);
+      if (data.status !== "success") return;
+      const saved = await fetch("/api/settings/homey-connection", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ address, token }) });
+      if (!saved.ok) {
+        const body = await saved.json().catch(() => ({} as { error?: string }));
+        throw new Error(body.error ?? t("homeyConnection.connectAfterSaveFailed"));
+      }
+      onConnected();
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : t("homeyConnection.testFailed"));
+    } finally { setBusy(false); }
+  };
+
+  const canCheck = !busy && address.trim() !== "" && token.trim() !== "";
+
+  return (
+    <main className="settings-gate">
+      <div className="pin-card onboarding-card">
+        <div className="settings-brand"><span className="brand-orb" /><span>Simple Dashboard</span></div>
+        <h1>{t("onboarding.title")}</h1>
+
+        {step === "intro" && <>
+          <p>{t("onboarding.intro")}</p>
+          <p className="setting-description">{t("onboarding.why")}</p>
+          <div className="settings-actions"><button type="button" className="primary-button settings-interactive" onClick={() => setStep("pin")}>{t("onboarding.start")}</button></div>
+        </>}
+
+        {step === "pin" && <form onSubmit={event => { event.preventDefault(); void unlock(); }}>
+          <p>{t("onboarding.pinIntro")}</p>
+          <p className="pin-default-hint">{t("settings.pinDefaultHint")}</p>
+          <input className="settings-interactive settings-interactive--text" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} aria-label={t("settings.pinPrompt")} />
+          {pinError && <p className="pin-error" role="alert">{pinError}</p>}
+          <div className="settings-actions">
+            <button type="button" className="secondary-button settings-interactive" onClick={() => setStep("intro")}>{t("onboarding.back")}</button>
+            <button type="submit" className="primary-button settings-interactive" disabled={busy}>{t("settings.unlock")}</button>
+          </div>
+        </form>}
+
+        {step === "discover" && <>
+          <p>{t("onboarding.discoverIntro")}</p>
+          <div className="homey-connection-actions">
+            <button type="button" className="secondary-button settings-interactive" disabled={busy} onClick={() => void discover()}>{t("homeyConnection.discover")}</button>
+            {busy && <span className="homey-searching-tag" role="status" aria-live="polite"><span className="homey-searching-dot" aria-hidden="true"/> {t("homeyConnection.searching")}</span>}
+          </div>
+          {devices.length > 0 && <div className="homey-discovery-list">{devices.map(device => <button type="button" key={device.address} className="settings-interactive" onClick={() => { setAddress(device.address); setStep("token"); }}><span className="homey-discovery-device"><strong>{device.name || "Homey"}</strong><small>{t("homeyConnection.ipAddress")}: {device.address}</small></span><span className="homey-discovery-select">{t("homeyConnection.select")}</span></button>)}</div>}
+          {!busy && devices.length === 0 && <p className="setting-description">{t("homeyConnection.noDevices")}</p>}
+          <label className="setting-row"><span>{t("homeyConnection.address")}</span><input className="settings-interactive settings-interactive--text" value={address} onChange={event => setAddress(event.target.value)} placeholder="192.168.1.100"/></label>
+          <div className="settings-actions">
+            <button type="button" className="secondary-button settings-interactive" onClick={() => setStep("pin")}>{t("onboarding.back")}</button>
+            <button type="button" className="primary-button settings-interactive" disabled={!address.trim()} onClick={() => setStep("token")}>{t("onboarding.next")}</button>
+          </div>
+        </>}
+
+        {step === "token" && <>
+          <p>{t("onboarding.tokenIntro")}</p>
+          <p className="setting-description">{t("homeyConnection.tokenHelp")}</p>
+          <label className="setting-row"><span>{t("homeyConnection.apiToken")}</span><input className="settings-interactive settings-interactive--text" type="password" autoComplete="new-password" value={token} onChange={event => setToken(event.target.value)} placeholder={t("homeyConnection.tokenPlaceholder")}/></label>
+          <div className="settings-actions">
+            <button type="button" className="secondary-button settings-interactive" onClick={() => setStep("discover")}>{t("onboarding.back")}</button>
+            <button type="button" className="primary-button settings-interactive" disabled={!canCheck} onClick={() => { setStep("check"); void check(); }}>{t("onboarding.check")}</button>
+          </div>
+        </>}
+
+        {step === "check" && <>
+          {busy && <p role="status">{t("onboarding.checking")}</p>}
+          {result && result.status !== "success" && <p className={"homey-test-status " + result.status} role="status"><strong>{t("homeyConnection." + result.status)}</strong>{result.errorKey && <span>{t(result.errorKey)}</span>}</p>}
+          {saveError && <p className="pin-error" role="alert">{saveError}</p>}
+          {!busy && <div className="settings-actions">
+            <button type="button" className="secondary-button settings-interactive" onClick={() => setStep("token")}>{t("onboarding.back")}</button>
+            <button type="button" className="primary-button settings-interactive" onClick={() => { setStep("check"); void check(); }}>{t("onboarding.retry")}</button>
+          </div>}
+        </>}
+      </div>
     </main>
   );
 }
