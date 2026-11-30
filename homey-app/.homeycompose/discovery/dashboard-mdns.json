@@ -1,7 +1,7 @@
 {
   "type": "mdns-sd",
   "mdns-sd": {
-    "name": "homey-dashboard",
+    "name": "simple-dashboard",
     "protocol": "tcp"
   }
 }

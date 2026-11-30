@@ -1,6 +1,7 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export type QuickActionType = "flow" | "device";
 export type QuickActionBooleanMode = "on" | "off" | "toggle";
@@ -75,6 +76,6 @@ export async function saveQuickActions(input: unknown): Promise<QuickAction[]> {
     throw new LocalizedError("quickAction.duplicates");
   }
   await mkdir(dirname(settingsFile), { recursive: true });
-  await writeFile(settingsFile, JSON.stringify(actions, null, 2) + "\n", { mode: 0o600 });
+  await writeFileAtomic(settingsFile, JSON.stringify(actions, null, 2) + "\n");
   return actions;
 }

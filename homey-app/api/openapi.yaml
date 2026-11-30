@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Homey Dashboard API
+  title: Simple Dashboard API
   version: 1.0.0
   description: |
-    API contract for the Homey Dashboard backend. Routes are grouped into
+    API contract for the Simple Dashboard backend. Routes are grouped into
     Dashboard UI (internal) and Integrations (external). Internal routes are
     documented for completeness but are not guaranteed as third-party APIs.
 servers:

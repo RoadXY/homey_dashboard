@@ -1,7 +1,8 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { createOrLoadInstallationIdentity, isValidInstallationName } from "./mdns.js";
 import { LocalizedError, rememberDashboardLanguageSetting } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export const notificationTimeoutOptions = ["never", "1", "2", "5", "10", "30", "60", "300", "900", "1800"] as const;
 export type NotificationTimeout = typeof notificationTimeoutOptions[number];
@@ -21,7 +22,7 @@ export const defaultSettings: DashboardSettings = {
   timeFormat: "24h",
   firstDayOfWeek: "monday",
   notificationTimeout: "never",
-  installationName: "Homey Dashboard",
+  installationName: "Simple Dashboard",
 };
 
 const settingsFile = join(process.env.DATA_DIR ?? join(process.cwd(), "data"), "settings.json");
@@ -68,7 +69,7 @@ export async function saveDashboardSettings(input: unknown): Promise<DashboardSe
     installationName: value.installationName.trim().replace(/\s+/g, " "),
   };
   await mkdir(dirname(settingsFile), { recursive: true });
-  await writeFile(settingsFile, JSON.stringify(settings, null, 2) + "\n", { mode: 0o600 });
+  await writeFileAtomic(settingsFile, JSON.stringify(settings, null, 2) + "\n");
   rememberDashboardLanguageSetting(settings.language);
   return settings;
 }

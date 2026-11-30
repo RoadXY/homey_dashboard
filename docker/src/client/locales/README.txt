@@ -1,4 +1,4 @@
-HOMEY DASHBOARD - TRANSLATION FILES
+SIMPLE DASHBOARD - TRANSLATION FILES
 ====================================
 
 Translations are stored in the persistent Docker data volume, not in the
@@ -10,7 +10,7 @@ LOCATION INSIDE THE CONTAINER
 /app/data/locales/
 
 The production Compose file already mounts the persistent
-homey_dashboard_dashboard_data volume at /app/data. The dashboard creates
+simple_dashboard_dashboard_data volume at /app/data. The dashboard creates
 the locales directory and copies the default English and Dutch files into
 it on the first startup. Existing files are never overwritten on restart.
 
@@ -40,8 +40,8 @@ Copy the new or edited files into the running container's persistent data
 volume. One practical method is to prepare the files in a temporary folder
 on the Ubuntu host and use docker cp:
 
-  docker cp ./de.json homey_dashboard-dashboard-1:/app/data/locales/de.json
-  docker cp ./languages.json homey_dashboard-dashboard-1:/app/data/locales/languages.json
+  docker cp ./de.json simple_dashboard-dashboard-1:/app/data/locales/de.json
+  docker cp ./languages.json simple_dashboard-dashboard-1:/app/data/locales/languages.json
 
 Use the actual container name shown by 'docker compose -f compose.prod.yaml ps'
 if it differs from the example above. To update an existing translation,
@@ -49,7 +49,7 @@ copy the changed JSON file to the same destination path.
 
 Then restart the dashboard container:
 
-  cd /opt/homey_dashboard
+  cd /opt/simple-dashboard
   docker compose -f compose.prod.yaml restart dashboard
 
 Finally, reload the dashboard page in the browser/tablet. No Docker image

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export type ApiNotificationSeverity = "critical" | "warning" | "info";
 export class ApiNotificationValidationError extends Error {
@@ -69,9 +70,7 @@ async function readStored(): Promise<StoredApiNotification[]> {
 }
 async function writeStored(items: StoredApiNotification[]): Promise<void> {
   await mkdir(dirname(storageFile), { recursive: true });
-  const temporary = storageFile + "." + randomUUID() + ".tmp";
-  await writeFile(temporary, JSON.stringify(items, null, 2) + "\n", { encoding: "utf8", mode: 0o600, flag: "wx" });
-  await rename(temporary, storageFile);
+  await writeFileAtomic(storageFile, JSON.stringify(items, null, 2) + "\n");
 }
 async function mutate<T>(operation: (items: StoredApiNotification[]) => Promise<{ items: StoredApiNotification[]; result: T }> | { items: StoredApiNotification[]; result: T }): Promise<T> {
   const task = writeQueue.then(async () => {

@@ -1,4 +1,4 @@
-name: homey_dashboard_dev
+name: simple_dashboard_dev
 
 services:
   dashboard:

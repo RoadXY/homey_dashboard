@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-APP_DIR="/opt/homey_dashboard"
+APP_DIR="/opt/simple-dashboard"
 # The branch is required: pass it as the first argument, for example:
-#   homey-dashboard-update.sh feature/image-popup
+#   simple-dashboard-update.sh feature/image-popup
 if [[ $# -ne 1 || -z "$1" ]]; then
     echo "Gebruik: $(basename "$0") <git-branch>" >&2
     echo "Voorbeeld: $(basename "$0") main" >&2
@@ -35,7 +35,7 @@ trap 'rc=$?; echo; echo "================================"; error "RESULTAAT: FA
 
 echo
 echo "================================"
-echo " HOMEY DASHBOARD UPDATE"
+echo " SIMPLE DASHBOARD UPDATE"
 echo "================================"
 
 STEP="Benodigdheden controleren"

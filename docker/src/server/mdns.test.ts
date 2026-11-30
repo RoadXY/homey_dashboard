@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 async function createTemporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "homey-dashboard-mdns-"));
+  const directory = await mkdtemp(join(tmpdir(), "simple-dashboard-mdns-"));
   temporaryDirectories.push(directory);
   return directory;
 }
@@ -84,12 +84,12 @@ describe("mDNS installation identity", () => {
   it("uses a stable installation-specific mDNS host target, independent of Docker hostname", () => {
     const identity = { id: "6fcec914-1234-4234-8234-123456789abc", name: "Keuken" };
     const records = buildMdnsRecords(identity, 5173);
-    expect(records.hostName).toBe("homey-dashboard-6fcec914.local.");
+    expect(records.hostName).toBe("simple-dashboard-6fcec914.local.");
     expect(records.addresses.length).toBeGreaterThan(0);
     expect(records.addresses.every(record => record.name === records.hostName)).toBe(true);
   });
 
   it("uses the documented DNS-SD service type", () => {
-    expect(MDNS_SERVICE_TYPE).toBe("_homey-dashboard._tcp.local.");
+    expect(MDNS_SERVICE_TYPE).toBe("_simple-dashboard._tcp.local.");
   });
 });

@@ -1,6 +1,7 @@
-import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { LocalizedError } from "./messages.js";
+import { writeFileAtomic } from "./atomic-file.js";
 
 export const WEATHER_CONDITIONS = [
   "sunny", "mostly_sunny", "partly_cloudy", "cloudy", "overcast", "fog",
@@ -25,7 +26,7 @@ export async function setWeatherCondition(condition: WeatherCategory): Promise<S
   if (!(WEATHER_CONDITIONS as readonly string[]).includes(condition)) throw new LocalizedError("weather.unsupportedCondition");
   const value: StoredWeatherCondition = { condition, receivedAt: new Date().toISOString() };
   await mkdir(dirname(conditionFile), { recursive: true });
-  await writeFile(conditionFile, JSON.stringify(value, null, 2) + "\n", { mode: 0o600 });
+  await writeFileAtomic(conditionFile, JSON.stringify(value, null, 2) + "\n");
   return value;
 }
 

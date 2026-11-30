@@ -6,7 +6,7 @@ export default class DashboardApiError extends Error {
     readonly path: string,
     readonly body: unknown,
   ) {
-    super(`Homey Dashboard API ${method} ${path} failed with HTTP ${status}`);
+    super(`Simple Dashboard API ${method} ${path} failed with HTTP ${status}`);
     this.name = 'DashboardApiError';
   }
 }

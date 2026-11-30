@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://homey-dashboard.local/schemas/notification-v1.schema.json",
-  "title": "Homey Dashboard notification configuration",
+  "$id": "https://simple-dashboard.local/schemas/notification-v1.schema.json",
+  "title": "Simple Dashboard notification configuration",
   "description": "Canonical version 1 model for dashboard-owned notification rules.",
   "type": "object",
   "additionalProperties": false,

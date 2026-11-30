@@ -1,5 +1,5 @@
 {
-    "name": "nl.inversion.homeydashboard",
+    "name": "nl.inversion.simpledashboard",
     "version": "1.0.0",
     "scripts": {
         "build": "tsc",

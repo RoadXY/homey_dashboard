@@ -559,7 +559,7 @@ function App() {
 
 function SettingsPinGate({ locale, pin, setPin, error, onCancel, onUnlock }: { locale: string; pin: string; setPin: (value: string) => void; error: string; onCancel: () => void; onUnlock: () => void }) {
   return <main className="settings-gate"><form className="pin-card" onSubmit={(event) => { event.preventDefault(); onUnlock(); }}>
-    <div className="settings-brand"><span className="brand-orb" /><span>Homey Dashboard</span></div>
+    <div className="settings-brand"><span className="brand-orb" /><span>Simple Dashboard</span></div>
     <h1>{translate(locale, "settings.lockedTitle")}</h1><p>{translate(locale, "settings.pinPrompt")}</p>
     <input className="settings-interactive settings-interactive--text" autoFocus type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(event) => setPin(event.target.value)} aria-label="PIN" />
     {error && <div className="settings-error" role="alert">{error}</div>}
@@ -567,7 +567,7 @@ function SettingsPinGate({ locale, pin, setPin, error, onCancel, onUnlock }: { l
   </form></main>;
 }
 
-const initialSettings: GeneralSettings = { language: "automatic", dateFormat: "short", timeFormat: "24h", firstDayOfWeek: "monday", notificationTimeout: "never", installationName: "Homey Dashboard" };
+const initialSettings: GeneralSettings = { language: "automatic", dateFormat: "short", timeFormat: "24h", firstDayOfWeek: "monday", notificationTimeout: "never", installationName: "Simple Dashboard" };
 function homeyLanguageName(language: string, locale: string): string { try { return new Intl.DisplayNames([locale], { type: "language" }).of(language.toLowerCase().split("-")[0]) ?? language.toUpperCase(); } catch { return language.toUpperCase(); } }
 
 const quickActionDefaults: QuickAction[] = [
@@ -2336,7 +2336,7 @@ function GeneralSettingsPage({ onBack, initialPage, onNavigate, onDirtyChange }:
   const languageName = (code: string) => availableLanguages.find(language => language.homeyCodes.some(homeyCode => homeyCode.toLowerCase() === code.toLowerCase()))?.label ?? homeyLanguageName(code, locale);
   return <main className={"settings-shell" + (sidebarCollapsed ? " sidebar-collapsed" : "")}>
     <header className="settings-topbar">
-      <button type="button" className="settings-brand settings-interactive" onClick={() => { if (window.matchMedia("(min-width: 701px)").matches) setSidebarCollapsed(value => !value); }} aria-label={sidebarCollapsed ? t("settings.expandMenu") : t("settings.collapseMenu")} aria-expanded={!sidebarCollapsed} aria-controls="settings-sidebar"><span className="brand-orb" /><span>Homey Dashboard</span></button><div className="topbar-spacer" /><button className="crumb-button settings-interactive" onClick={leave} aria-label={t("settings.back")}><span className="mdi mdi-view-dashboard-outline" aria-hidden="true" /><span>{t("settings.back")}</span></button>
+      <button type="button" className="settings-brand settings-interactive" onClick={() => { if (window.matchMedia("(min-width: 701px)").matches) setSidebarCollapsed(value => !value); }} aria-label={sidebarCollapsed ? t("settings.expandMenu") : t("settings.collapseMenu")} aria-expanded={!sidebarCollapsed} aria-controls="settings-sidebar"><span className="brand-orb" /><span>Simple Dashboard</span></button><div className="topbar-spacer" /><button className="crumb-button settings-interactive" onClick={leave} aria-label={t("settings.back")}><span className="mdi mdi-view-dashboard-outline" aria-hidden="true" /><span>{t("settings.back")}</span></button>
     </header>
     <aside className="settings-sidebar" id="settings-sidebar">
       <button type="button" className="sidebar-collapse-toggle settings-interactive" onClick={() => setSidebarCollapsed(value => !value)} aria-label={sidebarCollapsed ? t("settings.expandMenu") : t("settings.collapseMenu")} aria-expanded={!sidebarCollapsed} aria-controls="settings-sidebar"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><path d="M9 4.5v15" /></svg></button>
@@ -2349,7 +2349,7 @@ function GeneralSettingsPage({ onBack, initialPage, onNavigate, onDirtyChange }:
         const navButton = <button type="button" disabled={navDisabled} title={navDisabled ? t("settings.homeyRequired") : undefined} className={"settings-nav settings-interactive "+(page===pages[index]?"active ":"")+(navDisabled?"homey-unavailable-nav":"")} onClick={()=>navigateSettings(pages[index],routes[index])} aria-label={navDisabled ? name+" — "+t("settings.homeyRequired") : name} aria-disabled={navDisabled}><i className={"mdi "+icons[index]} aria-hidden="true" /><span className="settings-nav-label">{name}</span>{navDisabled&&<i className="mdi mdi-lock-outline settings-nav-lock" aria-hidden="true"/>}</button>;
         return sidebarCollapsed ? <AppTooltip key={name} content={name}>{navButton}</AppTooltip> : React.cloneElement(navButton,{key:name});
       })}
-      <div className="sidebar-product"><i className="mdi mdi-information-outline" aria-hidden="true" /><span>Homey Dashboard<br/>v{status?.version ?? "0.1.0"}</span></div>
+      <div className="sidebar-product"><i className="mdi mdi-information-outline" aria-hidden="true" /><span>Simple Dashboard<br/>v{status?.version ?? "0.1.0"}</span></div>
     </aside>
     <section className="settings-content">
       {page === "general" ? <>
