@@ -13,8 +13,8 @@ export type MeasurementTileSettings = { count: MeasurementTileCount; tiles: Meas
 const defaults: MeasurementTile[] = [
   { id: "measurement-1", name: "Woonkamer", source: null },
   { id: "measurement-2", name: "Keuken", source: null },
-  { id: "measurement-3", name: "Persoon", source: null },
-  { id: "measurement-4", name: "Persoon", source: null },
+  { id: "measurement-3", name: "Meetwaarde 3", source: null },
+  { id: "measurement-4", name: "Meetwaarde 4", source: null },
   { id: "measurement-5", name: "Meetwaarde 5", source: null },
   { id: "measurement-6", name: "Meetwaarde 6", source: null },
 ];
