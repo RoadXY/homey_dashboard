@@ -654,7 +654,7 @@ function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected
           <div className="settings-actions"><button type="button" className="primary-button settings-interactive" onClick={() => setStep("pin")}>{t("onboarding.start")}</button></div>
         </>}
 
-        {step === "pin" && <form onSubmit={event => { event.preventDefault(); void unlock(); }}>
+        {step === "pin" && <form className="onboarding-form" onSubmit={event => { event.preventDefault(); void unlock(); }}>
           <p>{t("onboarding.pinIntro")}</p>
           <input className="settings-interactive settings-interactive--text" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} aria-label={t("settings.pinPrompt")} />
           {pinError && <p className="pin-error" role="alert">{pinError}</p>}
