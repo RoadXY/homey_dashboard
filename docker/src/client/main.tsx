@@ -590,6 +590,7 @@ function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected
   const [busy, setBusy] = React.useState(false);
   const [result, setResult] = React.useState<HomeyTestResult | null>(null);
   const [saveError, setSaveError] = React.useState("");
+  const [searched, setSearched] = React.useState(false);
 
   const unlock = async () => {
     setBusy(true); setPinError("");
@@ -603,14 +604,23 @@ function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected
   };
 
   const discover = async () => {
-    setBusy(true); setDevices([]);
+    setBusy(true); setDevices([]); setSearched(false);
     try {
       const response = await fetch("/api/settings/homey-connection/discover", { method: "POST" });
       const data = await response.json() as { devices?: Array<{ name: string; address: string }> };
-      setDevices(data.devices ?? []);
+      const found = data.devices ?? [];
+      setDevices(found);
+      // With exactly one match the address is filled in, but the user still presses Next.
+      if (found.length === 1) setAddress(current => current || found[0].address);
     } catch { setDevices([]); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setSearched(true); }
   };
+
+  // Discovery starts automatically when the wizard reaches the discover step.
+  React.useEffect(() => {
+    if (step === "discover") void discover();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
 
   const check = async () => {
     setBusy(true); setResult(null); setSaveError("");
@@ -646,7 +656,6 @@ function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected
 
         {step === "pin" && <form onSubmit={event => { event.preventDefault(); void unlock(); }}>
           <p>{t("onboarding.pinIntro")}</p>
-          <p className="pin-default-hint">{t("settings.pinDefaultHint")}</p>
           <input className="settings-interactive settings-interactive--text" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={event => setPin(event.target.value)} aria-label={t("settings.pinPrompt")} />
           {pinError && <p className="pin-error" role="alert">{pinError}</p>}
           <div className="settings-actions">
@@ -661,9 +670,9 @@ function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected
             <button type="button" className="secondary-button settings-interactive" disabled={busy} onClick={() => void discover()}>{t("homeyConnection.discover")}</button>
             {busy && <span className="homey-searching-tag" role="status" aria-live="polite"><span className="homey-searching-dot" aria-hidden="true"/> {t("homeyConnection.searching")}</span>}
           </div>
-          {devices.length > 0 && <div className="homey-discovery-list">{devices.map(device => <button type="button" key={device.address} className="settings-interactive" onClick={() => { setAddress(device.address); setStep("token"); }}><span className="homey-discovery-device"><strong>{device.name || "Homey"}</strong><small>{t("homeyConnection.ipAddress")}: {device.address}</small></span><span className="homey-discovery-select">{t("homeyConnection.select")}</span></button>)}</div>}
-          {!busy && devices.length === 0 && <p className="setting-description">{t("homeyConnection.noDevices")}</p>}
-          <label className="setting-row"><span>{t("homeyConnection.address")}</span><input className="settings-interactive settings-interactive--text" value={address} onChange={event => setAddress(event.target.value)} placeholder="192.168.1.100"/></label>
+          {devices.length > 0 && <div className="homey-discovery-list">{devices.map(device => <button type="button" key={device.address} className="settings-interactive" onClick={() => setAddress(device.address)}><span className="homey-discovery-device"><strong>{device.name || "Homey"}</strong><small>{t("homeyConnection.ipAddress")}: {device.address}</small></span><span className="homey-discovery-select">{t("homeyConnection.select")}</span></button>)}</div>}
+          {!busy && searched && devices.length === 0 && <p className="setting-description">{t("homeyConnection.noDevices")}</p>}
+          <label className="onboarding-field"><span>{t("homeyConnection.address")}</span><input className="settings-interactive settings-interactive--text" value={address} onChange={event => setAddress(event.target.value)} placeholder="192.168.1.100"/></label>
           <div className="settings-actions">
             <button type="button" className="secondary-button settings-interactive" onClick={() => setStep("pin")}>{t("onboarding.back")}</button>
             <button type="button" className="primary-button settings-interactive" disabled={!address.trim()} onClick={() => setStep("token")}>{t("onboarding.next")}</button>
@@ -672,8 +681,9 @@ function OnboardingWizard({ locale, onConnected }: { locale: string; onConnected
 
         {step === "token" && <>
           <p>{t("onboarding.tokenIntro")}</p>
-          <p className="setting-description">{t("homeyConnection.tokenHelp")}</p>
-          <label className="setting-row"><span>{t("homeyConnection.apiToken")}</span><input className="settings-interactive settings-interactive--text" type="password" autoComplete="new-password" value={token} onChange={event => setToken(event.target.value)} placeholder={t("homeyConnection.tokenPlaceholder")}/></label>
+          <p className="setting-description">{t("onboarding.tokenPath")}</p>
+          <p className="setting-description"><a href="https://my.homey.app" target="_blank" rel="noopener noreferrer">my.homey.app</a></p>
+          <label className="onboarding-field"><span>{t("homeyConnection.apiToken")}</span><input className="settings-interactive settings-interactive--text" type="password" autoComplete="new-password" value={token} onChange={event => setToken(event.target.value)} placeholder={t("homeyConnection.tokenPlaceholder")}/></label>
           <div className="settings-actions">
             <button type="button" className="secondary-button settings-interactive" onClick={() => setStep("discover")}>{t("onboarding.back")}</button>
             <button type="button" className="primary-button settings-interactive" disabled={!canCheck} onClick={() => { setStep("check"); void check(); }}>{t("onboarding.check")}</button>
