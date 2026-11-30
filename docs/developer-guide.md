@@ -71,14 +71,14 @@ Homey app, run from `homey-app/`:
 
 ## 3. Runtime configuration
 
-Real values go in the private root `.env`, which is never committed. `.env.example` is the template.
+Real values go in the private root `.env`, which is never committed. `.env.example` is the template. The `.env` file is optional: values can also come from the environment of the stack (for example Portainer environment variables). `SETTINGS_PIN` is passed through from that environment.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `DATA_DIR` | `<working directory>/data` | Persistent data directory. Production uses `/app/data`. |
 | `HOST` | `0.0.0.0` | Listen address. |
 | `PORT` | `3000` in code | Listen port. Production sets `${DASHBOARD_PORT:-5173}`. The health check uses it. |
-| `SETTINGS_PIN` | none | PIN for the settings. If unset, unlocking returns HTTP 503. |
+| `SETTINGS_PIN` | `12345` | PIN for the settings. When unset, the default `12345` applies and the PIN screen shows a hint. Set it in production. |
 | `MDNS_ENABLED` | enabled | `false` disables the DNS-SD advertisement. Production host mode defaults to `true`; development and bridge mode to `false`. |
 | `NODE_ENV` | set by Compose | `development` or `production`. |
 | `DASHBOARD_PORT` | `5173` | Compose only: host port (and listen port in host mode). |
@@ -269,7 +269,7 @@ Limits: only the dark theme exists. A theme switcher, stored preference and ligh
 | `compose.prod.yaml` | Production, recommended. Project `simple_dashboard`, `network_mode: host`, `PORT=${DASHBOARD_PORT:-5173}`, volume `dashboard_data`, mDNS on by default. |
 | `compose.prod.bridge.yaml` | Alternative with a bridge network and a published port. mDNS is off, because bridge networks do not forward multicast. Never combine with `compose.prod.yaml`. |
 
-All three use `env_file: ../.env` and build with context `docker/`. The production project name is fixed to `simple_dashboard`, which keeps the existing volume.
+All three read `../.env` when it exists (`required: false`) and build with context `docker/`. Portainer can deploy `compose.prod.yaml` directly from the repository (Repository method, Compose path `docker/compose.prod.yaml`). The production project name is fixed to `simple_dashboard`, which keeps the existing volume.
 
 ### Image
 

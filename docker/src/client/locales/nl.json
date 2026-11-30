@@ -25,6 +25,7 @@
   "settings.unlock": "Ontgrendelen",
   "settings.pinDenied": "Toegang geweigerd.",
   "settings.pinError": "PIN-controle mislukt.",
+  "settings.pinDefaultHint": "De standaardcode is 12345. Stel SETTINGS_PIN in om die te wijzigen.",
   "settings.loadError": "Instellingen laden mislukt",
   "settings.statusError": "Systeemstatus laden mislukt",
   "settings.loadDataError": "Gegevens laden mislukt",

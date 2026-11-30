@@ -121,9 +121,18 @@ app.get("/api/health", async () => ({
 
 app.get("/api/homey/status", async () => getHomeyStatus());
 
+/** Used when SETTINGS_PIN is not set. Change it by setting SETTINGS_PIN. */
+const DEFAULT_SETTINGS_PIN = "12345";
+
+function effectiveSettingsPin(): string {
+  return process.env.SETTINGS_PIN?.trim() || DEFAULT_SETTINGS_PIN;
+}
+
+// Tells the PIN screen whether to show the default-code hint. Only the boolean is returned.
+app.get("/api/settings/pin-status", async () => ({ showDefaultHint: effectiveSettingsPin() === DEFAULT_SETTINGS_PIN }));
+
 app.post("/api/settings/unlock", async (request, reply) => {
-  const configuredPin = process.env.SETTINGS_PIN?.trim();
-  if (!configuredPin) return reply.code(503).send({ error: translate("settings.pinNotConfigured") });
+  const configuredPin = effectiveSettingsPin();
   const body = request.body as { pin?: unknown } | undefined;
   if (typeof body?.pin !== "string" || body.pin !== configuredPin) {
     return reply.code(401).send({ error: translate("settings.pinIncorrect") });
@@ -874,6 +883,7 @@ if (existsSync(clientPath)) {
 try {
   await initializeLocaleFiles();
   await initializeSettingsSessionSecret();
+  if (!process.env.SETTINGS_PIN?.trim()) app.log.warn("SETTINGS_PIN is not set; the settings use the default PIN 12345. Set SETTINGS_PIN to change it.");
   await initializeApiNotificationExpiryMonitor(broadcastNotificationsUpdated);
   await app.listen({ port, host });
   const settings = await readDashboardSettings();

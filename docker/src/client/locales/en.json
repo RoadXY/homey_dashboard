@@ -25,6 +25,7 @@
   "settings.unlock": "Unlock",
   "settings.pinDenied": "Access denied.",
   "settings.pinError": "PIN verification failed.",
+  "settings.pinDefaultHint": "The default code is 12345. Set SETTINGS_PIN to change it.",
   "settings.loadError": "Failed to load settings",
   "settings.statusError": "Failed to load system status",
   "settings.loadDataError": "Failed to load data",

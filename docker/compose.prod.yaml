@@ -6,8 +6,10 @@ services:
       context: .
       target: runtime
     env_file:
-      - ../.env
+      - path: ../.env
+        required: false
     environment:
+      SETTINGS_PIN:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: ${DASHBOARD_PORT:-5173}

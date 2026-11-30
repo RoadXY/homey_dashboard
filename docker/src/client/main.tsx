@@ -558,9 +558,15 @@ function App() {
 }
 
 function SettingsPinGate({ locale, pin, setPin, error, onCancel, onUnlock }: { locale: string; pin: string; setPin: (value: string) => void; error: string; onCancel: () => void; onUnlock: () => void }) {
+  const [showDefaultHint, setShowDefaultHint] = React.useState(false);
+  React.useEffect(() => {
+    void fetch("/api/settings/pin-status").then(response => response.ok ? response.json() as Promise<{ showDefaultHint: boolean }> : null)
+      .then(status => setShowDefaultHint(status?.showDefaultHint === true)).catch(() => setShowDefaultHint(false));
+  }, []);
   return <main className="settings-gate"><form className="pin-card" onSubmit={(event) => { event.preventDefault(); onUnlock(); }}>
     <div className="settings-brand"><span className="brand-orb" /><span>Simple Dashboard</span></div>
     <h1>{translate(locale, "settings.lockedTitle")}</h1><p>{translate(locale, "settings.pinPrompt")}</p>
+    {showDefaultHint && <p className="pin-default-hint">{translate(locale, "settings.pinDefaultHint")}</p>}
     <input className="settings-interactive settings-interactive--text" autoFocus type="password" inputMode="numeric" autoComplete="current-password" value={pin} onChange={(event) => setPin(event.target.value)} aria-label="PIN" />
     {error && <div className="settings-error" role="alert">{error}</div>}
     <div className="settings-actions"><button type="button" className="secondary-button settings-interactive" onClick={onCancel}>{translate(locale, "settings.back")}</button><button className="primary-button settings-interactive" type="submit">{translate(locale, "settings.unlock")}</button></div>
