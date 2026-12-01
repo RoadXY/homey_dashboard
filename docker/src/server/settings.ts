@@ -14,6 +14,7 @@ export type DashboardSettings = {
   firstDayOfWeek: "monday" | "sunday";
   notificationTimeout: NotificationTimeout;
   installationName: string;
+  tutorialCompleted: boolean;
 };
 
 export const defaultSettings: DashboardSettings = {
@@ -23,6 +24,7 @@ export const defaultSettings: DashboardSettings = {
   firstDayOfWeek: "monday",
   notificationTimeout: "never",
   installationName: "Simple Dashboard",
+  tutorialCompleted: false,
 };
 
 const settingsFile = join(process.env.DATA_DIR ?? join(process.cwd(), "data"), "settings.json");
@@ -44,6 +46,7 @@ export async function readDashboardSettings(): Promise<DashboardSettings> {
     firstDayOfWeek: parsed.firstDayOfWeek === "sunday" ? "sunday" : "monday",
     notificationTimeout: notificationTimeoutOptions.includes(parsed.notificationTimeout as NotificationTimeout) ? parsed.notificationTimeout as NotificationTimeout : defaultSettings.notificationTimeout,
     installationName: isValidInstallationName(parsed.installationName) ? parsed.installationName.trim().replace(/\s+/g, " ") : identity.name,
+    tutorialCompleted: parsed.tutorialCompleted === true,
   };
 }
 
@@ -60,7 +63,10 @@ export async function saveDashboardSettings(input: unknown): Promise<DashboardSe
   if (value.firstDayOfWeek !== "monday" && value.firstDayOfWeek !== "sunday") throw new LocalizedError("settings.invalidFirstDayOfWeek");
   if (!notificationTimeoutOptions.includes(value.notificationTimeout as NotificationTimeout)) throw new LocalizedError("settings.invalidNotificationTimeout");
   if (!isValidInstallationName(value.installationName)) throw new LocalizedError("settings.invalidInstallationName");
+  // The tutorial flag is kept when a save does not mention it (for example an older page).
+  const tutorialCompleted = typeof value.tutorialCompleted === "boolean" ? value.tutorialCompleted : (await readDashboardSettings()).tutorialCompleted;
   const settings: DashboardSettings = {
+    tutorialCompleted,
     language: value.language,
     dateFormat: value.dateFormat,
     timeFormat: value.timeFormat,
