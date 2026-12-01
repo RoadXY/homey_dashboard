@@ -2285,24 +2285,30 @@ const tutorialSteps: Array<{ id: TutorialStepId; icon: string; highlight: Tutori
   { id: "notifications", icon: "mdi-bell-outline", highlight: "notifications" },
 ];
 
-/** Simplified copy of the dashboard layout; the highlighted part is the one the step explains. */
-function TutorialDashboardMock({ locale, highlight }: { locale: string; highlight: TutorialStepId | null }) {
+/** Areas of the example screenshot (1920 x 1032 px) that each step explains. */
+const tutorialShotSize = { width: 1920, height: 1032 };
+const tutorialShotAreas: Record<TutorialStepId, [number, number, number, number] | null> = {
+  overview: null,
+  clock: [26, 113, 765, 430],
+  weather: [26, 447, 382, 584],
+  measurements: [26, 601, 765, 916],
+  actions: [784, 113, 1893, 430],
+  notifications: [784, 447, 1893, 1005],
+};
+
+function TutorialShot({ locale, highlight }: { locale: string; highlight: TutorialStepId | null }) {
   const t = (key: string) => translate(locale, key);
-  const today = new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(new Date());
-  const cls = (part: TutorialStepId) => "tutorial-mock-card tutorial-mock-" + part + (highlight === part ? " is-highlighted" : "");
-  const number = (value: number, digits: number) => value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const area = highlight ? tutorialShotAreas[highlight] : null;
+  const percent = (value: number, total: number) => (value / total * 100) + "%";
   return (
-    <div className="tutorial-mock" aria-hidden="true">
-      <div className={cls("clock")}><strong>18:42</strong><small>{today}</small></div>
-      <div className={cls("weather")}><span className="mdi mdi-weather-partly-cloudy" /><span>{t("tutorial.mock.weatherUnavailable")}</span></div>
-      <div className={cls("measurements")}>
-        <div><small>{t("tutorial.mock.livingRoom")}</small><strong>{number(23.7, 1)}</strong></div>
-        <div><small>{t("tutorial.mock.kitchen")}</small><strong>{number(21, 1)}</strong></div>
-        <div><small>CO₂</small><strong>{number(436.8, 2)}</strong></div>
-        <div><small>{t("tutorial.mock.humidity")}</small><strong>{number(26.27, 2)} %</strong></div>
-      </div>
-      <div className={cls("actions")}>{Array.from({ length: 8 }, (_, index) => <span key={index} className="mdi mdi-lightning-bolt" />)}</div>
-      <div className={cls("notifications")}><small>{t("tutorial.mock.notifications")}</small><p>{t("tutorial.mock.noNotifications")}</p></div>
+    <div className="tutorial-shot">
+      <img src="/tutorial/dashboard-example.png" alt={t("tutorial.shot.alt")} width={tutorialShotSize.width} height={tutorialShotSize.height} />
+      {area && <span className="tutorial-shot-highlight" aria-hidden="true" style={{
+        left: percent(area[0], tutorialShotSize.width),
+        top: percent(area[1], tutorialShotSize.height),
+        width: percent(area[2] - area[0], tutorialShotSize.width),
+        height: percent(area[3] - area[1], tutorialShotSize.height),
+      }} />}
     </div>
   );
 }
@@ -2326,9 +2332,9 @@ function TutorialDialog({ locale, onClose }: { locale: string; onClose: () => vo
           <span className="tutorial-progress">{t("tutorial.progress").replace("{current}", String(index + 1)).replace("{total}", String(tutorialSteps.length))}</span>
           <button type="button" className="tutorial-close settings-interactive" aria-label={t("tutorial.close")} onClick={onClose}><span className="mdi mdi-close" aria-hidden="true" /></button>
         </header>
-        <div className="tutorial-body">
+        <div className={"tutorial-body" + (step.id === "overview" ? " is-overview" : "")}>
           <p className="tutorial-text">{t("tutorial." + step.id + ".text")}</p>
-          <TutorialDashboardMock locale={locale} highlight={step.highlight} />
+          <TutorialShot locale={locale} highlight={step.highlight} />
         </div>
         <footer className="tutorial-footer">
           <div className="tutorial-dots" aria-hidden="true">{tutorialSteps.map((item, position) => <span key={item.id} className={position === index ? "is-active" : ""} />)}</div>

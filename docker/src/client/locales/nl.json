@@ -530,10 +530,5 @@
   "tutorial.notifications.title": "Meldingen",
   "tutorial.notifications.subtitle": "Belangrijke gebeurtenissen in je huis.",
   "tutorial.notifications.text": "Bijvoorbeeld een open deur of een kamer die te koud is. Een melding verdwijnt zodra die is opgelost.",
-  "tutorial.mock.weatherUnavailable": "Weer niet beschikbaar",
-  "tutorial.mock.noNotifications": "Geen actieve meldingen",
-  "tutorial.mock.livingRoom": "Woonkamer",
-  "tutorial.mock.kitchen": "Keuken",
-  "tutorial.mock.humidity": "rH",
-  "tutorial.mock.notifications": "Meldingen"
+  "tutorial.shot.alt": "Schermafbeelding van het Simple Dashboard-startscherm"
 }

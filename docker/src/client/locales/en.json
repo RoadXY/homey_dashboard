@@ -530,10 +530,5 @@
   "tutorial.notifications.title": "Notifications",
   "tutorial.notifications.subtitle": "Important events in your home.",
   "tutorial.notifications.text": "For example an open door or a room that is too cold. A notification disappears once it is resolved.",
-  "tutorial.mock.weatherUnavailable": "Weather unavailable",
-  "tutorial.mock.noNotifications": "No active notifications",
-  "tutorial.mock.livingRoom": "Living room",
-  "tutorial.mock.kitchen": "Kitchen",
-  "tutorial.mock.humidity": "RH",
-  "tutorial.mock.notifications": "Notifications"
+  "tutorial.shot.alt": "Screenshot of the Simple Dashboard home screen"
 }

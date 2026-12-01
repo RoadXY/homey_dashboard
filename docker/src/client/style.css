@@ -2067,22 +2067,13 @@ button { border-radius: var(--shape-radius-button); }
 .tutorial-subtitle, .tutorial-text { margin:0; font-size:16px; color:var(--settings-description-text); line-height:1.5; }
 .tutorial-progress { font-size:14px; color:var(--settings-description-text); white-space:nowrap; }
 .tutorial-close { width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center; border-radius:var(--shape-radius-button); border:1px solid var(--settings-button-secondary-border); background:var(--settings-button-secondary-background); color:var(--settings-button-secondary-text); cursor:pointer; }
-.tutorial-body { display:grid; grid-template-columns:minmax(200px, 1fr) minmax(320px, 1.4fr); gap:24px; align-items:center; }
-.tutorial-mock { display:grid; grid-template-columns:1fr 1fr; grid-template-areas:"clock actions" "weather actions" "tiles notifications"; gap:10px; padding:14px; border-radius:var(--settings-radius-card); border:1px solid var(--settings-border-soft); background:var(--settings-editor-background); }
-.tutorial-mock-card { border-radius:var(--shape-radius-button); border:1px solid var(--settings-control-border); background:var(--settings-control-background); color:var(--settings-control-text); padding:10px; }
-.tutorial-mock-card small { display:block; font-size:12px; color:var(--settings-description-text); }
-.tutorial-mock-clock { grid-area:clock; text-align:center; }
-.tutorial-mock-clock strong { display:block; font-size:34px; line-height:1.1; }
-.tutorial-mock-weather { grid-area:weather; display:flex; align-items:center; gap:8px; font-size:14px; }
-.tutorial-mock-measurements { grid-area:tiles; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px; border:1px solid transparent; background:transparent; }
-.tutorial-mock-measurements > div { border-radius:var(--shape-radius-button); border:1px solid var(--settings-control-border); background:var(--settings-control-background); padding:6px; text-align:center; }
-.tutorial-mock-measurements strong { font-size:18px; }
-.tutorial-mock-actions { grid-area:actions; display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; align-content:start; }
-.tutorial-mock-actions .mdi { display:flex; align-items:center; justify-content:center; min-height:44px; border-radius:var(--shape-radius-button); border:1px solid var(--settings-control-border); background:var(--settings-control-background); color:var(--settings-heading-icon); font-size:20px; }
-.tutorial-mock-notifications { grid-area:notifications; }
-.tutorial-mock-notifications p { margin:8px 0 0; font-size:13px; color:var(--settings-description-text); text-align:center; }
-.tutorial-mock-card.is-highlighted, .tutorial-mock-measurements.is-highlighted { border-color:var(--settings-accent-border); box-shadow:0 0 0 2px var(--settings-accent-border); }
-.tutorial-mock-actions.is-highlighted .mdi { border-color:var(--settings-accent-border); }
+.tutorial-body { display:grid; grid-template-columns:minmax(220px, 1fr) minmax(320px, 1.6fr); gap:28px; align-items:center; }
+.tutorial-body.is-overview { grid-template-columns:1fr; justify-items:center; text-align:center; }
+.tutorial-body.is-overview .tutorial-text { max-width:640px; }
+.tutorial-shot { position:relative; width:100%; border-radius:var(--settings-radius-card); overflow:hidden; border:1px solid var(--settings-border-soft); }
+.tutorial-body.is-overview .tutorial-shot { width:min(100%, 760px); }
+.tutorial-shot img { display:block; width:100%; height:auto; }
+.tutorial-shot-highlight { position:absolute; border-radius:var(--shape-radius-button); border:3px solid var(--settings-accent-border); box-shadow:0 0 0 4px var(--settings-accent-border); pointer-events:none; }
 .tutorial-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .tutorial-dots { display:flex; gap:8px; }
 .tutorial-dots span { width:9px; height:9px; border-radius:var(--shape-radius-pill); background:var(--settings-divider); }
