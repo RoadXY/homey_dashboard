@@ -301,7 +301,7 @@ body {
 .weather-card {
   flex: 0 0 auto; min-height: 0; height: auto;
   padding: clamp(16px, 1.55vw, 24px); display: flex; flex-direction: column;
-  justify-content: flex-start; align-self: start;
+  justify-content: flex-start; align-self: stretch; /* full column width, so it matches the clock card in every language */
 }
 .weather-main { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; flex: 0 0 auto; }
 
